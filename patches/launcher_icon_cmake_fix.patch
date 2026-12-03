@@ -1,5 +1,4 @@
 diff --git a/CMakeLists.txt b/CMakeLists.txt
-index 3b1185da2..000000000 100644
 --- a/CMakeLists.txt
 +++ b/CMakeLists.txt
 @@ -169,6 +169,7 @@ if(ANDROID)
