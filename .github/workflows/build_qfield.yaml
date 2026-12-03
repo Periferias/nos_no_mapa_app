@@ -32,6 +32,14 @@ jobs:
           echo "ANDROID_NDK_ROOT=/usr/local/lib/android/sdk/ndk/${NDK_VERSION}" >> $GITHUB_ENV
           echo "ndk.dir=/usr/local/lib/android/sdk/ndk/${NDK_VERSION}" >> local.properties
 
+      - name: Install Android SDK and NDK packages
+        shell: bash
+        run: |
+          sdkmanager="$ANDROID_SDK_ROOT/cmdline-tools/latest/bin/sdkmanager"
+          "$sdkmanager" --sdk_root="$ANDROID_SDK_ROOT" \
+            "ndk;$ANDROID_NDK_VERSION" "platforms;android-36" "build-tools;$ANDROID_BUILD_TOOLS_VERSION"
+          test -x "$ANDROID_NDK_HOME/toolchains/llvm/prebuilt/linux-x86_64/bin/clang"
+
       - name: Install deps
         run: |
           pip install wheel shyaml
