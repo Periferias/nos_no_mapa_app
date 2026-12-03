@@ -19,19 +19,6 @@ jobs:
       - name: 🐣 Checkout
         uses: actions/checkout@v5
 
-      - name: ♻️ Check disk space
-        run: df . -h
-
-      - name: 🧹 Reclaim disk space
-        run: |
-          sudo rm -rf /usr/share/dotnet
-          sudo rm -rf /opt/*
-          sudo rm -rf "/usr/local/share/boost"
-          sudo rm -rf "$AGENT_TOOLSDIRECTORY"
-
-      - name: ♻️ Check disk space
-        run: df . -h
-
       - name: 🌾 Prepare variables
         id: vars
         shell: bash
@@ -100,6 +87,9 @@ jobs:
           key: ${{ matrix.triplet }}-qt6
           max-size: 200M
 
+      - name: Check disk space before dependency compilation
+        run: df -h "$GITHUB_WORKSPACE" /home/runner /tmp
+
       - name: 🌱 Install dependencies and generate project files
         shell: bash
         run: |
@@ -133,6 +123,10 @@ jobs:
                 -D WITH_SAMPLE_PROJECTS=OFF \
                 ${EXTRA_CMAKE_ARGS}
 
+      - name: Check disk space after dependency compilation
+        if: always()
+        run: df -h "$GITHUB_WORKSPACE" /home/runner /tmp
+
       - name: 📑 Upload Dep Build Logs
         uses: actions/upload-artifact@v5
         if: failure()
@@ -142,6 +136,9 @@ jobs:
             /home/runner/builddir/vcpkg-manifest-install.log
 
             ${{ github.workspace }}/QField/vcpkg/base/buildtrees/**/*.log
+
+      - name: Check disk space before app compilation
+        run: df -h "$GITHUB_WORKSPACE" /home/runner /tmp
 
       - name: Setup signing key
         env:
@@ -164,6 +161,10 @@ jobs:
           ls -la /home/runner/builddir/src/app/android-build/build/outputs/bundle/
           ls -la /home/runner/builddir/src/app/android-build/build/outputs/bundle/release/
           mv /home/runner/builddir/src/app/android-build/build/outputs/bundle/release/android-build-release.aab /tmp/${{ env.APP_PACKAGE_NAME }}-${{ env.QFIELD_VERSION }}-${{ matrix.triplet }}.aab
+
+      - name: Check disk space after packaging
+        if: always()
+        run: df -h "$GITHUB_WORKSPACE" /home/runner /tmp
 
       - uses: actions/upload-artifact@v5
         if: failure()
